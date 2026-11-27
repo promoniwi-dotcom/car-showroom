@@ -24,7 +24,7 @@ Bilingual (**English & Urdu RTL**) automotive showroom platform for Pakistan wit
 - **Future automated payment integration**: JazzCash/Easypaisa merchant credentials are not required for the current manual wallet-transfer flow. Add provider secrets only when the merchant callback integration is implemented.
 - **Never expose** a Supabase service-role key or payment merchant secret in any VITE_ variable or browser bundle.
 
-The first Owner Admin email is stored in the private private.admin_bootstrap table. It is intentionally not a frontend environment variable.
+The first Owner Admin email is stored in the private schema's admin_bootstrap table. It is intentionally not a frontend environment variable.
 
 ## Commands
 
@@ -43,6 +43,9 @@ npm test
 
 # Build production bundle (./dist)
 npm run build
+
+# Prepare local Pages Functions variables (all production credentials stay blank)
+cp .dev.vars.example .dev.vars
 
 # Run the Pages build and Functions locally
 npx wrangler pages dev dist
