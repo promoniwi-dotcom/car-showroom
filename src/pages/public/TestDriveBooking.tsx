@@ -30,7 +30,7 @@ export default function TestDriveBooking() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = 'Book a Test Drive — Elite Motors';
+    document.title = 'Book a Test Drive';
     carsService
       .list({ limit: 50 })
       .then((res) => {
@@ -102,7 +102,7 @@ export default function TestDriveBooking() {
           <p className="text-sm text-[#9A978F]">
             We have scheduled your request for <strong className="text-[#F5F2EA]">{selectedCar.title}</strong> on{' '}
             <strong className="text-[#C9A24B]">{preferredDate} at {timeSlot}</strong> ({locationType === 'home' ? 'Home Test Drive' : 'Showroom Visit'}).
-            Our concierge will confirm via phone and WhatsApp shortly.
+            The showroom team will contact you to confirm availability and timing.
           </p>
           <div className="pt-4 flex flex-wrap justify-center gap-3">
             <Link to="/" className="px-5 py-2.5 rounded-xl bg-[#C9A24B] text-[#0B0B0C] text-sm font-semibold">
@@ -121,7 +121,7 @@ export default function TestDriveBooking() {
     <div className="max-w-5xl mx-auto px-4 md:px-6 py-10 md:py-14">
       <h1 className="font-serif text-3xl md:text-4xl font-bold text-[#F5F2EA] mb-2">Book a Test Drive</h1>
       <p className="text-sm text-[#9A978F] mb-8">
-        Experience your chosen vehicle at our Gulberg III showroom or request a Lahore home test drive.
+        Request a showroom visit or ask the team whether a home test drive is available in your area.
       </p>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -258,8 +258,8 @@ export default function TestDriveBooking() {
             <div className="grid grid-cols-2 gap-3">
               {(
                 [
-                  { id: 'showroom', label: 'Showroom Visit (Gulberg III)' },
-                  { id: 'home', label: 'Home Test Drive (Lahore)' },
+                  { id: 'showroom', label: 'Showroom Visit' },
+                  { id: 'home', label: 'Home Test Drive (subject to availability)' },
                 ] as const
               ).map((loc) => (
                 <button
