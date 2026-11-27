@@ -1,0 +1,6 @@
+{
+  "name": "Elite Motors",
+  "description": "Luxury new and certified pre-owned car showroom in Pakistan with bilingual EN/UR support, token booking, EMI calculator, AI concierge, and owner admin panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

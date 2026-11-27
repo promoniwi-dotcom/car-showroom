@@ -1,0 +1,7 @@
+SUPABASE_ANON_KEY=
+ALLOWED_ORIGIN=http://localhost:5173
+# Optional (third-party models via REST):
+CF_ACCOUNT_ID=
+CF_API_TOKEN=
+# Optional (Turnstile hardening):
+TURNSTILE_SECRET_KEY=
