@@ -171,6 +171,7 @@ export default function Home() {
       </section>
 
       {/* Featured Collection */}
+      {(loading || featuredCars.length > 0) && (
       <section className="max-w-7xl mx-auto px-4 md:px-6 py-12 md:py-16">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
@@ -194,6 +195,7 @@ export default function Home() {
             : featuredCars.map((car) => <CarCard key={car.id} car={car} />)}
         </div>
       </section>
+      )}
 
       {/* Browse by Body Type */}
       <section className="bg-[#141416] border-y border-[#2A2A2E]">
@@ -242,16 +244,34 @@ export default function Home() {
       </section>
 
       {/* Latest Arrivals */}
-      <section className="max-w-7xl mx-auto px-4 md:px-6 pb-12 md:pb-16">
-        <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#F5F2EA] mb-8">
-          {t('home.latestTitle')}
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {loading
-            ? Array.from({ length: 3 }).map((_, i) => <CarCardSkeleton key={i} />)
-            : latestCars.map((car) => <CarCard key={car.id} car={car} />)}
-        </div>
-      </section>
+      {(loading || latestCars.length > 0) ? (
+        <section className="max-w-7xl mx-auto px-4 md:px-6 pb-12 md:pb-16">
+          <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#F5F2EA] mb-8">
+            {t('home.latestTitle')}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {loading
+              ? Array.from({ length: 3 }).map((_, i) => <CarCardSkeleton key={i} />)
+              : latestCars.map((car) => <CarCard key={car.id} car={car} />)}
+          </div>
+        </section>
+      ) : (
+        <section className="max-w-7xl mx-auto px-4 md:px-6 pb-12 md:pb-16">
+          <div className="p-8 rounded-2xl bg-[#141416] border border-[#2A2A2E] text-center space-y-3">
+            <h2 className="font-serif text-xl md:text-2xl font-bold text-[#F5F2EA]">
+              {lang === 'ur' ? 'گاڑیوں کی فہرست جلد اپ ڈیٹ ہوگی' : 'Our vehicle inventory is being updated'}
+            </h2>
+            <p className="text-sm text-[#9A978F]">
+              {lang === 'ur'
+                ? 'موجودہ دستیاب گاڑیوں کے بارے میں معلومات کے لیے ہم سے رابطہ کریں۔'
+                : 'Contact our showroom for information about currently available vehicles.'}
+            </p>
+            <Link to="/contact" className="inline-flex px-5 py-2.5 rounded-xl bg-[#C9A24B] text-[#0B0B0C] text-sm font-semibold">
+              {lang === 'ur' ? 'رابطہ کریں' : 'Contact the showroom'}
+            </Link>
+          </div>
+        </section>
+      )}
 
       {/* Testimonials */}
       {testimonials.length > 0 && (
