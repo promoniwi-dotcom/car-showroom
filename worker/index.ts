@@ -8,6 +8,7 @@ export default {
     if (url.pathname === '/api/chat') return handleChat(request, env);
     if (url.pathname.startsWith('/api/payments/')) return handlePayments(request, env, url);
     if (url.pathname.startsWith('/api/')) return Response.json({ error: 'not_found' }, { status: 404 });
+    if (!env.ASSETS) return Response.json({ error: 'not_found' }, { status: 404 });
     return env.ASSETS.fetch(request);
   },
 } satisfies WorkerHandler<Env>;
