@@ -11,6 +11,6 @@ export async function handlePayments(_req: Request, _env: Env, url: URL): Promis
       message:
         'Live JazzCash / Easypaisa merchant credentials are not configured yet. Bookings remain in Pending Verification.',
     },
-    { status: 501 }
+    501
   );
 }
