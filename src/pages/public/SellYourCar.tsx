@@ -20,13 +20,13 @@ export default function SellYourCar() {
   const [year, setYear] = useState('');
   const [mileageKm, setMileageKm] = useState('');
   const [fuelType, setFuelType] = useState<'petrol' | 'hybrid' | 'diesel' | 'electric' | ''>('');
-  const [transmission: transmission || null, setTransmission] = useState<'automatic' | 'manual' | ''>('');
+  const [transmission, setTransmission] = useState<'automatic' | 'manual' | ''>('');
   const [color, setColor] = useState('');
   const [city, setCity] = useState('');
   const [registrationCity, setRegistrationCity] = useState('');
   const [expectedPrice, setExpectedPrice] = useState('');
 
-  const [condition: condition || null, setCondition] = useState<'excellent' | 'good' | 'fair' | ''>('');
+  const [condition, setCondition] = useState<'excellent' | 'good' | 'fair' | ''>('');
   const [accidentHistory, setAccidentHistory] = useState<boolean | null>(null);
   const [photos, setPhotos] = useState<UploadedPhotoItem[]>([]);
   const [uploadingPhotos, setUploadingPhotos] = useState(false);
@@ -91,12 +91,12 @@ export default function SellYourCar() {
         year: Number(year),
         mileage_km: mileageKm ? Number(mileageKm) : null,
         fuel_type: fuelType || null,
-        transmission,
+        transmission: transmission || null,
         color: color.trim() || null,
         city,
         registration_city: registrationCity,
         expected_price_pkr: expectedPrice ? Number(expectedPrice) : null,
-        condition,
+        condition: condition || null,
         accident_history: accidentHistory === true,
         wants_trade_for_new: wantsTradeForNew,
         photos: photos.map((p) => p.storagePath),
