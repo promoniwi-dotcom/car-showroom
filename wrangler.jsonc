@@ -6,5 +6,28 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
-  "upload_source_maps": true
+  "upload_source_maps": true,
+  "env": {
+    "production": {
+      "vars": {
+        "SUPABASE_URL": "https://eybpgjribbesqigodytt.supabase.co",
+        "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5YnBnanJpYmJlc3FpZ29keXR0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2MzU3MzQsImV4cCI6MjExMTIxMTczNH0.DPTNvSjtmvsg5203ta3sqMBPiy27O8JyO54v_8ZXhp0",
+        "AI_GATEWAY_ID": "elite-motors-gw",
+        "AI_MODEL": "@cf/zai-org/glm-4.7-flash",
+        "ALLOWED_ORIGIN": "https://car-showroom-1cq.pages.dev"
+      },
+      "ai": {
+        "binding": "AI"
+      }
+    },
+    "preview": {
+      "vars": {
+        "SUPABASE_URL": "",
+        "SUPABASE_ANON_KEY": "",
+        "AI_GATEWAY_ID": "",
+        "AI_MODEL": "",
+        "ALLOWED_ORIGIN": ""
+      }
+    }
+  }
 }
