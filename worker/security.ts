@@ -2,8 +2,19 @@ import type { Env } from './types';
 
 export const MAX_BODY_BYTES = 32_000;
 
+const API_SECURITY_HEADERS = {
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'X-Frame-Options': 'DENY',
+  'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+};
+
+export const jsonResponse = (body: unknown, status = 200) =>
+  Response.json(body, { status, headers: API_SECURITY_HEADERS });
+
 export const jsonError = (error: string, status: number, extra: Record<string, unknown> = {}) =>
-  Response.json({ error, ...extra }, { status });
+  jsonResponse({ error, ...extra }, status);
 
 /** Returns a Response to send back if the request must be rejected, otherwise null. */
 export async function preflight(request: Request, env: Env): Promise<Response | null> {
