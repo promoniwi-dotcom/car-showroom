@@ -8,21 +8,21 @@ import { CheckoutLayout } from './components/layout/CheckoutLayout';
 import { AdminLayout } from './components/layout/AdminLayout';
 
 // Public Pages
-import Home from './pages/public/Home';
-import CarListing from './pages/public/CarListing';
-import CarDetail from './pages/public/CarDetail';
-import CompareCars from './pages/public/CompareCars';
-import Wishlist from './pages/public/Wishlist';
-import TestDriveBooking from './pages/public/TestDriveBooking';
-import BookingTokenPayment from './pages/public/BookingTokenPayment';
-import BookingConfirmation from './pages/public/BookingConfirmation';
-import SellYourCar from './pages/public/SellYourCar';
-import EmiCalculator from './pages/public/EmiCalculator';
-import AboutUs from './pages/public/AboutUs';
-import ContactUs from './pages/public/ContactUs';
-import Faq from './pages/public/Faq';
-import PrivacyPolicyTerms from './pages/public/PrivacyPolicyTerms';
-import NotFound from './pages/public/NotFound';
+const Home = React.lazy(() => import('./pages/public/Home'));
+const CarListing = React.lazy(() => import('./pages/public/CarListing'));
+const CarDetail = React.lazy(() => import('./pages/public/CarDetail'));
+const CompareCars = React.lazy(() => import('./pages/public/CompareCars'));
+const Wishlist = React.lazy(() => import('./pages/public/Wishlist'));
+const TestDriveBooking = React.lazy(() => import('./pages/public/TestDriveBooking'));
+const BookingTokenPayment = React.lazy(() => import('./pages/public/BookingTokenPayment'));
+const BookingConfirmation = React.lazy(() => import('./pages/public/BookingConfirmation'));
+const SellYourCar = React.lazy(() => import('./pages/public/SellYourCar'));
+const EmiCalculator = React.lazy(() => import('./pages/public/EmiCalculator'));
+const AboutUs = React.lazy(() => import('./pages/public/AboutUs'));
+const ContactUs = React.lazy(() => import('./pages/public/ContactUs'));
+const Faq = React.lazy(() => import('./pages/public/Faq'));
+const PrivacyPolicyTerms = React.lazy(() => import('./pages/public/PrivacyPolicyTerms'));
+const NotFound = React.lazy(() => import('./pages/public/NotFound'));
 
 // Lazy-loaded Admin Pages
 const AdminLogin = React.lazy(() => import('./pages/admin/AdminLogin'));
@@ -39,7 +39,7 @@ const AdminSiteSettings = React.lazy(() => import('./pages/admin/AdminSiteSettin
 function AdminLoader() {
   return (
     <div className="min-h-[60vh] flex items-center justify-center bg-[#0B0B0C] text-[#9A978F] text-sm">
-      Loading Elite Motors Admin...
+      Loading Elite Motors...
     </div>
   );
 }
