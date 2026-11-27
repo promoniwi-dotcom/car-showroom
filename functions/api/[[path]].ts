@@ -1,6 +1,7 @@
 import type { Env } from '../../worker/types';
 import { handleChat } from '../../worker/chat';
 import { handlePayments } from '../../worker/payments';
+import { jsonResponse } from '../../worker/security';
 
 type PagesContext = {
   request: Request;
@@ -19,5 +20,5 @@ export async function onRequest(context: PagesContext): Promise<Response> {
     return handlePayments(context.request, context.env, url);
   }
 
-  return Response.json({ error: 'not_found' }, { status: 404 });
+  return jsonResponse({ error: 'not_found' }, 404);
 }
