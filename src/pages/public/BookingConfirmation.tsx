@@ -23,6 +23,9 @@ export default function BookingConfirmation() {
   const [phonePromptInput, setPhonePromptInput] = useState('+92');
   const [loading, setLoading] = useState(Boolean(statePhone || storedPhone));
   const [error, setError] = useState<string | null>(null);
+  const [transactionId, setTransactionId] = useState('');
+  const [referenceSubmitting, setReferenceSubmitting] = useState(false);
+  const [referenceError, setReferenceError] = useState<string | null>(null);
   const [booking, setBooking] = useState<{
     booking_ref: string;
     status: TokenPayment['status'];
@@ -33,6 +36,7 @@ export default function BookingConfirmation() {
     car_slug?: string;
     created_at: string;
     failure_reason: string | null;
+    transaction_id: string | null;
   } | null>(null);
 
   const loadStatus = useCallback(async (targetPhone: string) => {
@@ -119,6 +123,25 @@ export default function BookingConfirmation() {
   const isPending = booking.status === 'pending';
   const isFailed = booking.status === 'failed' || booking.status === 'rejected';
   const isRefunded = booking.status === 'refunded';
+  const recipientAccount = booking.method === 'jazzcash'
+    ? siteSettings.jazzcash_account
+    : siteSettings.easypaisa_account;
+
+  const handleSubmitTransaction = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!transactionId.trim()) return;
+    setReferenceSubmitting(true);
+    setReferenceError(null);
+    try {
+      await paymentService.submitTransaction(booking.booking_ref, normalizePakistaniPhone(phone), transactionId.trim());
+      setBooking((current) => current ? { ...current, transaction_id: transactionId.trim() } : current);
+      setTransactionId('');
+    } catch (err: unknown) {
+      setReferenceError(err instanceof Error ? err.message : 'Unable to submit transaction reference.');
+    } finally {
+      setReferenceSubmitting(false);
+    }
+  };
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-12 md:py-16">
@@ -164,7 +187,9 @@ export default function BookingConfirmation() {
             {isPaid
               ? 'Your token payment has been verified. Our showroom team is preparing your vehicle and documentation.'
               : isPending
-                ? 'We have received your booking request and are verifying your mobile wallet transaction. This page refreshes automatically.'
+                ? booking.transaction_id
+                  ? 'Your wallet transaction reference has been received. The showroom team will verify it and update this booking. This page refreshes automatically.'
+                  : 'Your booking reference is ready. Transfer the token amount to the showroom account below, then submit your wallet transaction reference.'
                 : isFailed
                   ? booking.failure_reason || 'The transaction could not be verified. Please retry or contact support.'
                   : 'This booking token has been refunded to your account.'}
@@ -197,6 +222,46 @@ export default function BookingConfirmation() {
             <dd className="uppercase font-semibold text-xs text-[#E6C77A]">{booking.status}</dd>
           </div>
         </dl>
+
+        {isPending && (
+          <section className="p-5 rounded-xl bg-[#1A1A1D] border border-[#C9A24B]/40 space-y-3">
+            <h2 className="font-semibold text-[#E6C77A]">Complete your wallet transfer</h2>
+            <p className="text-sm text-[#9A978F]">
+              Send exactly <strong className="text-[#F5F2EA]">{formatPKR(booking.amount_pkr)}</strong> using {booking.method === 'jazzcash' ? 'JazzCash' : 'Easypaisa'} to the showroom receiving account:
+            </p>
+            <p className="text-lg font-bold text-[#F5F2EA]" dir="ltr">{recipientAccount || 'Receiving account not configured'}</p>
+            {booking.transaction_id ? (
+              <p className="text-sm text-[#3DBE7A]">Transaction reference submitted: <strong>{booking.transaction_id}</strong>. Awaiting showroom verification.</p>
+            ) : recipientAccount?.trim() ? (
+              <form onSubmit={handleSubmitTransaction} className="space-y-3">
+                <label htmlFor="wallet-transaction-id" className="block text-xs text-[#9A978F]">
+                  Wallet transaction ID / TID / reference number
+                </label>
+                <input
+                  id="wallet-transaction-id"
+                  type="text"
+                  required
+                  minLength={4}
+                  maxLength={100}
+                  value={transactionId}
+                  onChange={(e) => setTransactionId(e.target.value)}
+                  placeholder="Enter the transaction reference from your wallet receipt"
+                  className="w-full h-11 px-3 rounded-xl bg-[#0B0B0C] border border-[#2A2A2E] text-sm text-[#F5F2EA]"
+                />
+                {referenceError && <p className="text-xs text-[#E5534B]">{referenceError}</p>}
+                <button
+                  type="submit"
+                  disabled={referenceSubmitting || transactionId.trim().length < 4}
+                  className="w-full h-11 rounded-xl bg-[#C9A24B] text-[#0B0B0C] text-sm font-semibold disabled:opacity-50"
+                >
+                  {referenceSubmitting ? 'Submitting reference...' : 'Submit transaction reference'}
+                </button>
+              </form>
+            ) : (
+              <p className="text-sm text-[#E5534B]">The showroom has not configured its receiving wallet account. Please contact support before sending money.</p>
+            )}
+          </section>
+        )}
 
         <div className="flex flex-wrap items-center justify-center gap-3 no-print">
           {isPaid && (
