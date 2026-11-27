@@ -10,7 +10,8 @@ export async function preflight(request: Request, env: Env): Promise<Response | 
   if (request.method !== 'POST') return jsonError('method_not_allowed', 405);
 
   const origin = request.headers.get('Origin');
-  if (origin && env.ALLOWED_ORIGIN && !env.ALLOWED_ORIGIN.includes('REPLACE_WITH') && origin !== env.ALLOWED_ORIGIN) {
+  const requestOrigin = new URL(request.url).origin;
+  if (origin && origin !== requestOrigin) {
     return jsonError('forbidden', 403);
   }
 
