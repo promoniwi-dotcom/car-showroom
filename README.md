@@ -58,7 +58,7 @@ The GitHub integration deploys the main branch to production and other branches 
 - **Build command**: npm run build
 - **Build output**: dist
 - **Node.js**: 22 (pinned by .nvmrc and NODE_VERSION)
-- **Wrangler config**: wrangler.jsonc uses pages_build_output_dir and configures the Pages Functions AI binding.
+- **Wrangler config**: wrangler.jsonc sets pages_build_output_dir and compatibility settings. The Workers AI binding is attached to the Cloudflare Pages Production environment.
 - **Preview isolation**: Preview builds deliberately keep Supabase, frontend database, and AI runtime variables blank and use mock data. They cannot write to the production database.
 - **Production**: Uses the configured Supabase project and Workers AI binding after the PR is merged.
 
