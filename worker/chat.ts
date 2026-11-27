@@ -65,6 +65,7 @@ function extract(result: unknown) {
 async function callModel(env: Env, messages: unknown[]) {
   const body = { messages, tools: TOOLS, tool_choice: 'auto', max_tokens: 500, temperature: 0.4 };
   if (env.AI_MODEL.startsWith('@cf/')) {
+    if (!env.AI) throw new Error('Workers AI binding is not configured');
     return env.AI.run(env.AI_MODEL, body, {
       gateway: { id: env.AI_GATEWAY_ID, skipCache: true },
     });
