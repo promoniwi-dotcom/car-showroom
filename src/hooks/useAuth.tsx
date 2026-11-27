@@ -154,7 +154,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw new Error(claimError?.message || 'This email is not authorized to initialize the showroom admin.');
       }
       setToken(data.session.access_token);
-      setEmail(data.user.email || claimEmail);
+      setEmail(data.user?.email || claimEmail);
       setHasConfiguredAdmin(true);
       return;
     }
