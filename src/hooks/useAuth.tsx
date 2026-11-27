@@ -44,9 +44,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             .select('role')
             .eq('id', sessionData.session.user.id)
             .maybeSingle();
-          if (profile?.role === 'admin') {
+          let isAdmin = profile?.role === 'admin';
+          if (!isAdmin && !setupError && !setupComplete) {
+            const { data: claimed, error: claimError } = await supabase.rpc('claim_initial_admin');
+            isAdmin = !claimError && claimed === true;
+          }
+          if (isAdmin) {
             setToken(sessionData.session.access_token);
             setEmail(sessionData.session.user.email || null);
+            setHasConfiguredAdmin(true);
           } else {
             await supabase.auth.signOut();
             setToken(null);
@@ -79,13 +85,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const supabase = getSupabaseClient();
     if (isSupabaseConfigured && supabase) {
       const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-        if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
+        if (event === 'PASSWORD_RECOVERY' && session?.access_token) {
+          setRecoveryMode(true);
+          setToken(session.access_token);
+          setEmail(session.user.email || null);
+        }
         if (event === 'SIGNED_OUT') {
           setToken(null);
           setEmail(null);
-        } else if (session?.access_token) {
-          setToken(session.access_token);
-          setEmail(session.user.email || null);
         }
       });
       return () => sub.subscription.unsubscribe();
@@ -144,17 +151,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         password,
         options: { emailRedirectTo: `${window.location.origin}/admin/login` },
       });
-      if (error) throw new Error(error.message);
-      if (!data.session) {
-        throw new Error('Check your email and confirm the account. Then sign in with the same email and password to complete owner setup.');
+      let session = data.session;
+      let accountEmail = data.user?.email || claimEmail;
+      if (error && /already registered|already exists/i.test(error.message)) {
+        const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({
+          email: claimEmail.trim(),
+          password,
+        });
+        if (loginError || !loginData.session) throw new Error(loginError?.message || error.message);
+        session = loginData.session;
+        accountEmail = loginData.user.email || claimEmail;
+      } else if (error) {
+        throw new Error(error.message);
+      }
+      if (!session) {
+        throw new Error('Check your email and confirm the account. Then return here and submit the same owner email and password to complete setup.');
       }
       const { data: claimed, error: claimError } = await supabase.rpc('claim_initial_admin');
       if (claimError || claimed !== true) {
         await supabase.auth.signOut();
         throw new Error(claimError?.message || 'This email is not authorized to initialize the showroom admin.');
       }
-      setToken(data.session.access_token);
-      setEmail(data.user?.email || claimEmail);
+      setToken(session.access_token);
+      setEmail(accountEmail);
       setHasConfiguredAdmin(true);
       return;
     }
