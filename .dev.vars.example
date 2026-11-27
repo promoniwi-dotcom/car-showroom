@@ -1,7 +1,11 @@
+# Local Pages Functions development defaults: no production database or AI access.
+SUPABASE_URL=
 SUPABASE_ANON_KEY=
-ALLOWED_ORIGIN=http://localhost:5173
-# Optional (third-party models via REST):
+AI_GATEWAY_ID=
+AI_MODEL=
+ALLOWED_ORIGIN=http://localhost:8788
+
+# Optional integrations; leave blank unless deliberately configured locally.
 CF_ACCOUNT_ID=
 CF_API_TOKEN=
-# Optional (Turnstile hardening):
 TURNSTILE_SECRET_KEY=
