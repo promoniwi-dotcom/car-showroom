@@ -1,5 +1,5 @@
 import type { CarCard, ChatMessage, Env, Lang } from './types';
-import { jsonError, preflight, readJson, verifyTurnstile } from './security';
+import { jsonError, jsonResponse, preflight, readJson, verifyTurnstile } from './security';
 import { isConfigured, loadSiteContext } from './supabase';
 import { buildSystemPrompt, fallbackReply } from './prompt';
 import { runTool, TOOLS, type ToolCtx } from './tools';
@@ -154,7 +154,7 @@ export async function handleChat(request: Request, env: Env): Promise<Response> 
     reply =
       reply.replace(/\[\[HANDOFF\]\]/g, '').trim().slice(0, 1500) || fallbackReply(lang);
 
-    return Response.json({
+    return jsonResponse({
       reply,
       cars: ctx.foundCars,
       handoff: wantsHandoff && site.handoff_to_whatsapp,
