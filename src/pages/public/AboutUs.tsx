@@ -15,25 +15,13 @@ export default function AboutUs() {
       {/* Story & Showroom Visual */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-6 space-y-4">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#C9A24B]">Our Heritage</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#C9A24B]">About the showroom</p>
           <h1 className="font-serif text-3xl md:text-4xl font-bold text-[#F5F2EA]">
-            Redefining Automotive Trust in Pakistan
+            Explore the showroom
           </h1>
           <p className="text-base text-[#9A978F] leading-relaxed">
-            Founded in Lahore, {siteSettings.showroom_name} pairs boutique hospitality with engineering rigor. Every pre-owned vehicle is subjected to a documented 200-point diagnostic inspection, paint-depth check, and excise file verification before reaching our showroom floor.
+            Browse the vehicles currently listed by {siteSettings.showroom_name}. Contact our team for information about availability, vehicle details, or arranging a viewing.
           </p>
-          <div className="grid grid-cols-3 gap-4 pt-4">
-            {[
-              { val: '200+', label: 'Inspection Points' },
-              { val: '1,400+', label: 'Cars Delivered' },
-              { val: '48 Hrs', label: 'Token Protection' },
-            ].map((stat) => (
-              <div key={stat.label} className="p-4 rounded-2xl bg-[#141416] border border-[#2A2A2E]">
-                <div className="text-2xl font-bold text-[#C9A24B] tabular-nums">{stat.val}</div>
-                <div className="text-xs text-[#9A978F] mt-1">{stat.label}</div>
-              </div>
-            ))}
-          </div>
         </div>
         <div className="lg:col-span-6">
           <img
@@ -46,8 +34,9 @@ export default function AboutUs() {
       </section>
 
       {/* Team */}
+      {teamMembers.length > 0 && (
       <section>
-        <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#F5F2EA] mb-6">Leadership &amp; Specialists</h2>
+        <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#F5F2EA] mb-6">Our Team</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {teamMembers.map((member) => (
             <article key={member.id} className="p-5 rounded-2xl bg-[#141416] border border-[#2A2A2E] text-center">
@@ -65,6 +54,7 @@ export default function AboutUs() {
           ))}
         </div>
       </section>
+      )}
 
       {/* Reviews */}
       {testimonials.length > 0 && (
@@ -85,14 +75,14 @@ export default function AboutUs() {
       {/* CTA */}
       <section className="p-8 rounded-2xl bg-[#1A1A1D] border border-[#C9A24B]/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-bold text-[#F5F2EA]">Visit Our Flagship Showroom</h2>
+          <h2 className="font-serif text-2xl font-bold text-[#F5F2EA]">Contact the showroom</h2>
           <p className="text-sm text-[#9A978F] mt-1">{siteSettings.address}</p>
         </div>
         <Link
           to="/contact"
           className="px-6 py-3 rounded-xl bg-[#C9A24B] text-[#0B0B0C] text-sm font-semibold whitespace-nowrap shrink-0"
         >
-          Contact Concierge
+          Contact Us
         </Link>
       </section>
     </div>
