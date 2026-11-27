@@ -76,7 +76,7 @@ export default function AboutUs() {
       <section className="p-8 rounded-2xl bg-[#1A1A1D] border border-[#C9A24B]/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h2 className="font-serif text-2xl font-bold text-[#F5F2EA]">Contact the showroom</h2>
-          <p className="text-sm text-[#9A978F] mt-1">{siteSettings.address}</p>
+          <p className="text-sm text-[#9A978F] mt-1">{siteSettings.address || 'Contact us for showroom location and visiting details.'}</p>
         </div>
         <Link
           to="/contact"
