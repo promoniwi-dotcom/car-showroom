@@ -14,7 +14,7 @@ Bilingual (**English & Urdu RTL**) automotive showroom platform for Pakistan wit
 ## Environment Variables
 
 - **Frontend build variables**: VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY. These are public browser configuration values, not service-role secrets.
-- **Pages Functions variables** (configured through wrangler.jsonc and Cloudflare Pages):
+- **Pages Functions variables** (configured in Cloudflare Pages Settings → Variables and Secrets):
   - SUPABASE_URL
   - SUPABASE_ANON_KEY
   - AI_GATEWAY_ID
@@ -59,7 +59,7 @@ The GitHub integration deploys the main branch to production and other branches 
 - **Build output**: dist
 - **Node.js**: 22 (pinned by .nvmrc and NODE_VERSION)
 - **Wrangler config**: wrangler.jsonc uses pages_build_output_dir and configures the Pages Functions AI binding.
-- **Preview isolation**: Preview builds have blank Supabase and AI runtime variables and use mock data. They cannot write to the production database.
+- **Preview isolation**: Preview builds deliberately keep Supabase, frontend database, and AI runtime variables blank and use mock data. They cannot write to the production database.
 - **Production**: Uses the configured Supabase project and Workers AI binding after the PR is merged.
 
 Do not use npx wrangler deploy for this Pages project; deploys are managed by the Cloudflare Pages Git integration.
