@@ -22,7 +22,6 @@ export default function BookingTokenPayment() {
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('+92');
-  const [cnic, setCnic] = useState('');
   const [email, setEmail] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
 
@@ -93,7 +92,7 @@ export default function BookingTokenPayment() {
         p_car_id: car.id,
         p_full_name: fullName.trim(),
         p_phone: normPhone,
-        p_cnic: cnic.trim() || null,
+        p_cnic: null,
         p_email: email.trim() || null,
         p_method: method,
         p_wallet_number: normWallet,
@@ -191,30 +190,17 @@ export default function BookingTokenPayment() {
                   className="w-full h-11 px-3 rounded-xl bg-[#0B0B0C] border border-[#2A2A2E] text-sm text-[#F5F2EA]"
                 />
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="tp-phone" className="block text-xs text-[#9A978F] mb-1">Mobile (+92) *</label>
-                  <input
-                    id="tp-phone"
-                    type="tel"
-                    required
-                    dir="ltr"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="w-full h-11 px-3 rounded-xl bg-[#0B0B0C] border border-[#2A2A2E] text-sm text-[#F5F2EA]"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="tp-cnic" className="block text-xs text-[#9A978F] mb-1">CNIC (Optional)</label>
-                  <input
-                    id="tp-cnic"
-                    type="text"
-                    value={cnic}
-                    onChange={(e) => setCnic(e.target.value)}
-                    placeholder="35202-XXXXXXX-X"
-                    className="w-full h-11 px-3 rounded-xl bg-[#0B0B0C] border border-[#2A2A2E] text-sm text-[#F5F2EA]"
-                  />
-                </div>
+              <div>
+                <label htmlFor="tp-phone" className="block text-xs text-[#9A978F] mb-1">Mobile (+92) *</label>
+                <input
+                  id="tp-phone"
+                  type="tel"
+                  required
+                  dir="ltr"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="w-full h-11 px-3 rounded-xl bg-[#0B0B0C] border border-[#2A2A2E] text-sm text-[#F5F2EA]"
+                />
               </div>
               <div>
                 <label htmlFor="tp-email" className="block text-xs text-[#9A978F] mb-1">Email (Optional)</label>
