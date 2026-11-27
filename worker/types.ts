@@ -15,9 +15,9 @@ export interface WorkerHandler<E = unknown> {
 }
 
 export interface Env {
-  ASSETS: WorkerAssetsFetcher;
-  AI: WorkerAiBinding;
-  CHAT_LIMITER: WorkerRateLimit;
+  ASSETS?: WorkerAssetsFetcher;
+  AI?: WorkerAiBinding;
+  CHAT_LIMITER?: WorkerRateLimit;
   SUPABASE_URL: string;
   SUPABASE_ANON_KEY: string;
   AI_GATEWAY_ID: string;

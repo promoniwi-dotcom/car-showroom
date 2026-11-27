@@ -6,6 +6,11 @@ import { formatPKR, isValidPakistaniPhone, normalizePakistaniPhone } from '../..
 import { useToast } from '../../hooks/useToast';
 import type { Car, TestDriveTimeSlot } from '../../types/database';
 
+const toLocalDateInput = (date: Date) => {
+  const offset = date.getTimezoneOffset();
+  return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 10);
+};
+
 export default function TestDriveBooking() {
   const [searchParams] = useSearchParams();
   const carSlugParam = searchParams.get('car') || '';
@@ -18,7 +23,7 @@ export default function TestDriveBooking() {
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('+92');
   const [email, setEmail] = useState('');
-  const [preferredDate, setPreferredDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [preferredDate, setPreferredDate] = useState(() => toLocalDateInput(new Date()));
   const [timeSlot, setTimeSlot] = useState<TestDriveTimeSlot>('12:00 PM');
   const [locationType, setLocationType] = useState<'showroom' | 'home'>('showroom');
   const [notes, setNotes] = useState('');
@@ -30,7 +35,7 @@ export default function TestDriveBooking() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = 'Book a Test Drive — Elite Motors';
+    document.title = 'Book a Test Drive';
     carsService
       .list({ limit: 50 })
       .then((res) => {
@@ -40,12 +45,13 @@ export default function TestDriveBooking() {
           setSelectedSlug(firstAvail.slug);
         }
       })
+      .catch((err) => setError(err instanceof Error ? err.message : 'Unable to load vehicle inventory.'))
       .finally(() => setLoadingCars(false));
   }, [carSlugParam]);
 
   const selectedCar = cars.find((c) => c.slug === selectedSlug) || null;
   const isSold = selectedCar?.status === 'sold';
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = toLocalDateInput(new Date());
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,6 +97,24 @@ export default function TestDriveBooking() {
     }
   };
 
+  if (!loadingCars && cars.length === 0) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16">
+        <div className="p-8 rounded-2xl bg-[#141416] border border-[#2A2A2E] text-center space-y-4">
+          <h1 className="font-serif text-2xl font-bold text-[#F5F2EA]">
+            {error ? 'Vehicle inventory is unavailable' : 'No vehicles are currently listed'}
+          </h1>
+          <p className="text-sm text-[#9A978F]">
+            {error || 'Please contact the showroom for current availability. Test-drive requests can be submitted once a vehicle is listed.'}
+          </p>
+          <Link to="/contact" className="inline-flex px-5 py-2.5 rounded-xl bg-[#C9A24B] text-[#0B0B0C] text-sm font-semibold">
+            Contact the showroom
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   if (submittedId && selectedCar) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-16">
@@ -102,7 +126,7 @@ export default function TestDriveBooking() {
           <p className="text-sm text-[#9A978F]">
             We have scheduled your request for <strong className="text-[#F5F2EA]">{selectedCar.title}</strong> on{' '}
             <strong className="text-[#C9A24B]">{preferredDate} at {timeSlot}</strong> ({locationType === 'home' ? 'Home Test Drive' : 'Showroom Visit'}).
-            Our concierge will confirm via phone and WhatsApp shortly.
+            The showroom team will contact you to confirm availability and timing.
           </p>
           <div className="pt-4 flex flex-wrap justify-center gap-3">
             <Link to="/" className="px-5 py-2.5 rounded-xl bg-[#C9A24B] text-[#0B0B0C] text-sm font-semibold">
@@ -121,7 +145,7 @@ export default function TestDriveBooking() {
     <div className="max-w-5xl mx-auto px-4 md:px-6 py-10 md:py-14">
       <h1 className="font-serif text-3xl md:text-4xl font-bold text-[#F5F2EA] mb-2">Book a Test Drive</h1>
       <p className="text-sm text-[#9A978F] mb-8">
-        Experience your chosen vehicle at our Gulberg III showroom or request a Lahore home test drive.
+        Request a showroom visit or ask the team whether a home test drive is available in your area.
       </p>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -258,8 +282,8 @@ export default function TestDriveBooking() {
             <div className="grid grid-cols-2 gap-3">
               {(
                 [
-                  { id: 'showroom', label: 'Showroom Visit (Gulberg III)' },
-                  { id: 'home', label: 'Home Test Drive (Lahore)' },
+                  { id: 'showroom', label: 'Showroom Visit' },
+                  { id: 'home', label: 'Home Test Drive (subject to availability)' },
                 ] as const
               ).map((loc) => (
                 <button

@@ -33,23 +33,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const supabase = getSupabaseClient();
       if (isSupabaseConfigured && supabase) {
-        const { data } = await supabase.auth.getSession();
-        if (data.session) {
+        const [{ data: setupComplete, error: setupError }, { data: sessionData }] = await Promise.all([
+          supabase.rpc('admin_setup_complete'),
+          supabase.auth.getSession(),
+        ]);
+        setHasConfiguredAdmin(setupError ? true : Boolean(setupComplete));
+        if (sessionData.session) {
           const { data: profile } = await supabase
             .from('profiles')
             .select('role')
-            .eq('id', data.session.user.id)
-            .single();
-          if (profile?.role === 'admin') {
-            setToken(data.session.access_token);
-            setEmail(data.session.user.email || null);
+            .eq('id', sessionData.session.user.id)
+            .maybeSingle();
+          let isAdmin = profile?.role === 'admin';
+          if (!isAdmin && !setupError && !setupComplete) {
+            const { data: claimed, error: claimError } = await supabase.rpc('claim_initial_admin');
+            isAdmin = !claimError && claimed === true;
+          }
+          if (isAdmin) {
+            setToken(sessionData.session.access_token);
+            setEmail(sessionData.session.user.email || null);
+            setHasConfiguredAdmin(true);
           } else {
             await supabase.auth.signOut();
             setToken(null);
             setEmail(null);
           }
         }
-        setHasConfiguredAdmin(true);
       } else {
         const res = await fetch('/api/auth/status', {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -76,15 +85,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const supabase = getSupabaseClient();
     if (isSupabaseConfigured && supabase) {
       const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-        if (event === 'PASSWORD_RECOVERY') {
+        if (event === 'PASSWORD_RECOVERY' && session?.access_token) {
           setRecoveryMode(true);
+          setToken(session.access_token);
+          setEmail(session.user.email || null);
         }
         if (event === 'SIGNED_OUT') {
           setToken(null);
           setEmail(null);
-        } else if (session?.access_token) {
-          setToken(session.access_token);
-          setEmail(session.user.email || null);
         }
       });
       return () => sub.subscription.unsubscribe();
@@ -101,10 +109,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .from('profiles')
         .select('role')
         .eq('id', data.session.user.id)
-        .single();
+        .maybeSingle();
+
       if (profile?.role !== 'admin') {
-        await supabase.auth.signOut();
-        throw new Error('This account does not have owner admin privileges.');
+        const { data: claimed, error: claimError } = await supabase.rpc('claim_initial_admin');
+        if (claimError || claimed !== true) {
+          await supabase.auth.signOut();
+          throw new Error(claimError?.message || 'This account does not have owner admin privileges.');
+        }
       }
       if (!rememberMe) {
         try {
@@ -115,6 +127,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       setToken(data.session.access_token);
       setEmail(data.session.user.email || loginEmail);
+      setHasConfiguredAdmin(true);
       return;
     }
 
@@ -131,6 +144,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const claimAdmin = useCallback(async (claimEmail: string, password: string) => {
+    const supabase = getSupabaseClient();
+    if (isSupabaseConfigured && supabase) {
+      const { data, error } = await supabase.auth.signUp({
+        email: claimEmail.trim(),
+        password,
+        options: { emailRedirectTo: `${window.location.origin}/admin/login` },
+      });
+      let session = data.session;
+      let accountEmail = data.user?.email || claimEmail;
+      if (error && /already registered|already exists/i.test(error.message)) {
+        const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({
+          email: claimEmail.trim(),
+          password,
+        });
+        if (loginError || !loginData.session) throw new Error(loginError?.message || error.message);
+        session = loginData.session;
+        accountEmail = loginData.user.email || claimEmail;
+      } else if (error) {
+        throw new Error(error.message);
+      }
+      if (!session) {
+        throw new Error('Check your email and confirm the account. Then return here and submit the same owner email and password to complete setup.');
+      }
+      const { data: claimed, error: claimError } = await supabase.rpc('claim_initial_admin');
+      if (claimError || claimed !== true) {
+        await supabase.auth.signOut();
+        throw new Error(claimError?.message || 'This email is not authorized to initialize the showroom admin.');
+      }
+      setToken(session.access_token);
+      setEmail(accountEmail);
+      setHasConfiguredAdmin(true);
+      return;
+    }
+
     const res = await fetch('/api/auth/claim', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -145,9 +192,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     const supabase = getSupabaseClient();
-    if (isSupabaseConfigured && supabase) {
-      await supabase.auth.signOut();
-    }
+    if (isSupabaseConfigured && supabase) await supabase.auth.signOut();
     setToken(null);
     setEmail(null);
     setRecoveryMode(false);
@@ -163,28 +208,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const changePassword = useCallback(
-    async (newPassword: string) => {
-      const supabase = getSupabaseClient();
-      if (isSupabaseConfigured && supabase) {
-        const { error } = await supabase.auth.updateUser({ password: newPassword });
-        if (error) throw new Error(error.message);
-        setRecoveryMode(false);
-        return;
-      }
-      const res = await fetch('/api/auth/password', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ newPassword }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Could not update password.');
-    },
-    [token]
-  );
+  const changePassword = useCallback(async (newPassword: string) => {
+    const supabase = getSupabaseClient();
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) throw new Error(error.message);
+      setRecoveryMode(false);
+      return;
+    }
+    const res = await fetch('/api/auth/password', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ newPassword }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Could not update password.');
+  }, [token]);
 
   return (
     <AuthContext.Provider

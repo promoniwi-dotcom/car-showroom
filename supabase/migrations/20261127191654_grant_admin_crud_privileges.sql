@@ -1,0 +1,15 @@
+grant select,insert,update,delete on public.cars to authenticated;
+grant select,insert,update,delete on public.car_images to authenticated;
+grant select,insert,update,delete on public.inquiries to authenticated;
+grant select,insert,update,delete on public.test_drives to authenticated;
+grant select,insert,update,delete on public.token_payments to authenticated;
+grant select,insert,update,delete on public.trade_in_requests to authenticated;
+grant select,insert,update,delete on public.chat_leads to authenticated;
+grant select,update on public.site_settings to authenticated;
+grant select,update on public.chatbot_settings to authenticated;
+grant select,insert,update,delete on public.banners to authenticated;
+grant select,insert,update,delete on public.team_members to authenticated;
+grant select,insert,update,delete on public.testimonials to authenticated;
+grant select,insert,update,delete on public.faqs to authenticated;
+revoke all on public.profiles from anon,authenticated;
+grant select on public.profiles to authenticated;

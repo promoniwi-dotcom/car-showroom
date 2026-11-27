@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useSiteSettings } from '../../hooks/useSiteSettings';
 
 export default function PrivacyPolicyTerms() {
@@ -38,64 +38,96 @@ export default function PrivacyPolicyTerms() {
               : 'bg-[#141416] border-[#2A2A2E] text-[#F5F2EA]'
           }`}
         >
-          Terms &amp; Token Policy
+          Terms &amp; Booking Policy
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-        <aside className="md:col-span-4 p-5 rounded-2xl bg-[#141416] border border-[#2A2A2E] md:sticky md:top-24 text-xs space-y-2">
-          <div className="font-semibold text-[#C9A24B] mb-2">Contents</div>
-          <a href="#section-1" className="block text-[#9A978F] hover:text-[#F5F2EA]">1. Information We Collect</a>
-          <a href="#section-2" className="block text-[#9A978F] hover:text-[#F5F2EA]">2. Booking Tokens &amp; Refunds</a>
-          <a href="#section-3" className="block text-[#9A978F] hover:text-[#F5F2EA]">3. Inspection &amp; Pricing</a>
-        </aside>
-
-        <article className="md:col-span-8 p-6 md:p-8 rounded-2xl bg-[#141416] border border-[#2A2A2E] space-y-6 text-sm text-[#9A978F] leading-relaxed">
-          {tab === 'privacy' ? (
-            <>
-              <section id="section-1">
-                <h2 className="font-serif text-xl font-semibold text-[#F5F2EA] mb-2">1. Information We Collect</h2>
-                <p>
-                  {siteSettings.showroom_name} collects only the contact details you voluntarily submit for vehicle inquiries, test drive appointments, booking token reservations, and trade-in valuations. Wishlist and comparison shortlists remain strictly in your browser storage.
-                </p>
-              </section>
-              <section id="section-2">
-                <h2 className="font-serif text-xl font-semibold text-[#F5F2EA] mb-2">2. How We Use Contact Details</h2>
-                <p>
-                  Your phone number (+92) and optional email/CNIC are used solely to verify bookings, arrange test drives, and prepare biometric ownership transfer documents. We never sell client information to third parties.
-                </p>
-              </section>
-              <section id="section-3">
-                <h2 className="font-serif text-xl font-semibold text-[#F5F2EA] mb-2">3. Contact &amp; Data Requests</h2>
-                <p>
-                  To request updates or deletion of your inquiry records, email {siteSettings.contact_email} or call {siteSettings.contact_phone}.
-                </p>
-              </section>
-            </>
-          ) : (
-            <>
-              <section id="section-1">
-                <h2 className="font-serif text-xl font-semibold text-[#F5F2EA] mb-2">1. Vehicle Reservations &amp; Tokens</h2>
-                <p>
-                  {siteSettings.refund_policy_text} Token reservations enter Pending Verification until verified by our accounting desk or payment provider.
-                </p>
-              </section>
-              <section id="section-2">
-                <h2 className="font-serif text-xl font-semibold text-[#F5F2EA] mb-2">2. Test Drive Eligibility</h2>
-                <p>
-                  All test drivers must present an original valid driving license prior to driving any showroom vehicle.
-                </p>
-              </section>
-              <section id="section-3">
-                <h2 className="font-serif text-xl font-semibold text-[#F5F2EA] mb-2">3. EMI Estimates</h2>
-                <p>
-                  Monthly installment projections on the EMI Calculator are indicative estimates subject to formal bank credit approval.
-                </p>
-              </section>
-            </>
-          )}
-        </article>
-      </div>
+      <article className="p-6 md:p-8 rounded-2xl bg-[#141416] border border-[#2A2A2E] space-y-6 text-sm text-[#9A978F] leading-relaxed">
+        {tab === 'privacy' ? (
+          <>
+            <section>
+              <h2 className="font-serif text-xl font-semibold text-[#F5F2EA] mb-2">Information you submit</h2>
+              <p>
+                When you use this website, you may submit your name, phone number, email address, vehicle
+                preferences, test-drive requests, trade-in details and photos, booking references, wallet
+                transaction references, or messages sent to the showroom assistant. Do not send passwords,
+                wallet PINs, one-time codes, or identity documents through the chat.
+              </p>
+            </section>
+            <section>
+              <h2 className="font-serif text-xl font-semibold text-[#F5F2EA] mb-2">How information is used</h2>
+              <p>
+                Submitted information is used to respond to enquiries, review trade-in requests, arrange
+                requested viewings or test drives, and check booking payments. Public vehicle listings and
+                showroom settings are displayed to visitors. Private trade-in photos and customer requests
+                are intended for showroom administration.
+              </p>
+            </section>
+            <section>
+              <h2 className="font-serif text-xl font-semibold text-[#F5F2EA] mb-2">Website service providers</h2>
+              <p>
+                The website uses Supabase for database, account, and file-storage services and Cloudflare
+                for website hosting and, when enabled, AI assistant processing. Messages sent to the
+                assistant are processed by the configured AI service to generate a response.
+              </p>
+            </section>
+            <section>
+              <h2 className="font-serif text-xl font-semibold text-[#F5F2EA] mb-2">Questions or data requests</h2>
+              <p>
+                To ask about information you have submitted or request a correction, contact the showroom
+                through the <Link to="/contact" className="text-[#E6C77A] underline">Contact page</Link>.
+                The showroom may need to verify your identity before acting on a request.
+              </p>
+            </section>
+          </>
+        ) : (
+          <>
+            <section>
+              <h2 className="font-serif text-xl font-semibold text-[#F5F2EA] mb-2">Vehicle listings and availability</h2>
+              <p>
+                Vehicle information, prices, and availability can change. A website listing or enquiry does
+                not by itself confirm that a vehicle is available or reserved. Confirm the current details
+                with the showroom before making a purchase decision.
+              </p>
+            </section>
+            <section>
+              <h2 className="font-serif text-xl font-semibold text-[#F5F2EA] mb-2">Manual wallet payments and booking status</h2>
+              <p>
+                Token bookings remain Pending Verification until the showroom verifies the submitted
+                transaction reference. Do not transfer money unless the receiving account and amount have
+                been published by the showroom and independently confirmed with its team. Never share a
+                wallet PIN or one-time password.
+              </p>
+              <p className="mt-3">
+                {siteSettings.refund_policy_text?.trim()
+                  ? siteSettings.refund_policy_text
+                  : 'Refund terms have not yet been published on this website. Confirm the applicable refund terms with the showroom before making a token payment.'}
+              </p>
+            </section>
+            <section>
+              <h2 className="font-serif text-xl font-semibold text-[#F5F2EA] mb-2">Test-drive requests</h2>
+              <p>
+                A test-drive request is not a confirmed appointment. The showroom must confirm the vehicle,
+                date, time, and location. Drivers must hold a valid driving licence and may be asked to
+                present it before a test drive.
+              </p>
+            </section>
+            <section>
+              <h2 className="font-serif text-xl font-semibold text-[#F5F2EA] mb-2">Finance estimates</h2>
+              <p>
+                EMI calculator results are estimates for comparison only. They are not a financing offer or
+                approval. Confirm rates, fees, eligibility, and final terms directly with the relevant
+                financial institution.
+              </p>
+            </section>
+          </>
+        )}
+        <p className="border-t border-[#2A2A2E] pt-4 text-xs">
+          This notice describes the website's current workflows. The showroom owner should review and
+          approve the final legal wording, contact details, data-retention practices, and refund policy
+          before production launch.
+        </p>
+      </article>
     </div>
   );
 }

@@ -14,20 +14,20 @@ export default function SellYourCar() {
   const { showToast } = useToast();
   const submissionUuid = useMemo(() => crypto.randomUUID(), []);
 
-  const [brand, setBrand] = useState('Toyota');
+  const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
   const [variant, setVariant] = useState('');
-  const [year, setYear] = useState('2021');
+  const [year, setYear] = useState('');
   const [mileageKm, setMileageKm] = useState('');
-  const [fuelType, setFuelType] = useState<'petrol' | 'hybrid' | 'diesel' | 'electric'>('petrol');
-  const [transmission, setTransmission] = useState<'automatic' | 'manual'>('automatic');
+  const [fuelType, setFuelType] = useState<'petrol' | 'hybrid' | 'diesel' | 'electric' | ''>('');
+  const [transmission, setTransmission] = useState<'automatic' | 'manual' | ''>('');
   const [color, setColor] = useState('');
-  const [city, setCity] = useState('Lahore');
-  const [registrationCity, setRegistrationCity] = useState('Lahore');
+  const [city, setCity] = useState('');
+  const [registrationCity, setRegistrationCity] = useState('');
   const [expectedPrice, setExpectedPrice] = useState('');
 
-  const [condition, setCondition] = useState<'excellent' | 'good' | 'fair'>('excellent');
-  const [accidentHistory, setAccidentHistory] = useState(false);
+  const [condition, setCondition] = useState<'excellent' | 'good' | 'fair' | ''>('');
+  const [accidentHistory, setAccidentHistory] = useState<boolean | null>(null);
   const [photos, setPhotos] = useState<UploadedPhotoItem[]>([]);
   const [uploadingPhotos, setUploadingPhotos] = useState(false);
 
@@ -41,7 +41,7 @@ export default function SellYourCar() {
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    document.title = 'Sell or Trade In Your Car — Elite Motors';
+    document.title = 'Sell or Trade In Your Car';
   }, []);
 
   const handlePhotoFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -75,8 +75,8 @@ export default function SellYourCar() {
       return;
     }
     const normPhone = normalizePakistaniPhone(phone);
-    if (!fullName.trim() || !isValidPakistaniPhone(normPhone) || !model.trim()) {
-      showToast('Please enter vehicle model, your name, and a valid +92 mobile number.', 'error');
+    if (!brand || !year || !condition || accidentHistory === null || !fullName.trim() || !isValidPakistaniPhone(normPhone) || !model.trim()) {
+      showToast('Please complete the required vehicle details, your name, and a valid +92 mobile number.', 'error');
       return;
     }
     setSubmitting(true);
@@ -90,14 +90,14 @@ export default function SellYourCar() {
         variant: variant.trim() || null,
         year: Number(year),
         mileage_km: mileageKm ? Number(mileageKm) : null,
-        fuel_type: fuelType,
-        transmission,
+        fuel_type: fuelType || null,
+        transmission: transmission || null,
         color: color.trim() || null,
-        city,
-        registration_city: registrationCity,
+        city: city || null,
+        registration_city: registrationCity || null,
         expected_price_pkr: expectedPrice ? Number(expectedPrice) : null,
-        condition,
-        accident_history: accidentHistory,
+        condition: condition || null,
+        accident_history: accidentHistory === true,
         wants_trade_for_new: wantsTradeForNew,
         photos: photos.map((p) => p.storagePath),
         website_hp: hp,
@@ -120,7 +120,7 @@ export default function SellYourCar() {
           </div>
           <h1 className="font-serif text-3xl font-bold text-[#F5F2EA]">Valuation Request Received</h1>
           <p className="text-sm text-[#9A978F]">
-            Our trade-in &amp; valuation specialist will review your vehicle details and contact you within 24 hours.
+            The showroom team has received your vehicle details and will review your request.
           </p>
           <div className="pt-4 flex flex-wrap justify-center gap-3">
             <Link to="/" className="px-5 py-2.5 rounded-xl bg-[#C9A24B] text-[#0B0B0C] text-sm font-semibold">
@@ -139,7 +139,7 @@ export default function SellYourCar() {
     <div className="max-w-4xl mx-auto px-4 md:px-6 py-10 md:py-14">
       <h1 className="font-serif text-3xl md:text-4xl font-bold text-[#F5F2EA] mb-2">Sell or Trade In Your Car</h1>
       <p className="text-sm text-[#9A978F] mb-8">
-        Share your vehicle specs and photos for a transparent PKR offer within 24 hours.
+        Share your vehicle details and photos so the showroom can review your request.
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -151,7 +151,8 @@ export default function SellYourCar() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs text-[#9A978F] mb-1">Brand *</label>
-              <select value={brand} onChange={(e) => setBrand(e.target.value)} className="w-full h-10 px-3 rounded-xl bg-[#0B0B0C] border border-[#2A2A2E] text-sm text-[#F5F2EA]">
+              <select required value={brand} onChange={(e) => setBrand(e.target.value)} className="w-full h-10 px-3 rounded-xl bg-[#0B0B0C] border border-[#2A2A2E] text-sm text-[#F5F2EA]">
+                <option value="">Select brand</option>
                 {CAR_BRANDS.map((b) => <option key={b} value={b}>{b}</option>)}
               </select>
             </div>
@@ -178,6 +179,7 @@ export default function SellYourCar() {
             <div>
               <label className="block text-xs text-[#9A978F] mb-1">Fuel Type</label>
               <select value={fuelType} onChange={(e) => setFuelType(e.target.value as typeof fuelType)} className="w-full h-10 px-3 rounded-xl bg-[#0B0B0C] border border-[#2A2A2E] text-sm text-[#F5F2EA]">
+                <option value="">Select fuel type</option>
                 <option value="petrol">Petrol</option>
                 <option value="hybrid">Hybrid</option>
                 <option value="diesel">Diesel</option>
@@ -187,6 +189,7 @@ export default function SellYourCar() {
             <div>
               <label className="block text-xs text-[#9A978F] mb-1">Transmission</label>
               <select value={transmission} onChange={(e) => setTransmission(e.target.value as typeof transmission)} className="w-full h-10 px-3 rounded-xl bg-[#0B0B0C] border border-[#2A2A2E] text-sm text-[#F5F2EA]">
+                <option value="">Select transmission</option>
                 <option value="automatic">Automatic</option>
                 <option value="manual">Manual</option>
               </select>
@@ -194,6 +197,7 @@ export default function SellYourCar() {
             <div>
               <label className="block text-xs text-[#9A978F] mb-1">City</label>
               <select value={city} onChange={(e) => setCity(e.target.value)} className="w-full h-10 px-3 rounded-xl bg-[#0B0B0C] border border-[#2A2A2E] text-sm text-[#F5F2EA]">
+                <option value="">Select city</option>
                 {PAKISTAN_CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>

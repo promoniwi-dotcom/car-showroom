@@ -1,5 +1,5 @@
 import type { CarCard, ChatMessage, Env, Lang } from './types';
-import { jsonError, preflight, readJson, verifyTurnstile } from './security';
+import { jsonError, jsonResponse, preflight, readJson, verifyTurnstile } from './security';
 import { isConfigured, loadSiteContext } from './supabase';
 import { buildSystemPrompt, fallbackReply } from './prompt';
 import { runTool, TOOLS, type ToolCtx } from './tools';
@@ -65,6 +65,7 @@ function extract(result: unknown) {
 async function callModel(env: Env, messages: unknown[]) {
   const body = { messages, tools: TOOLS, tool_choice: 'auto', max_tokens: 500, temperature: 0.4 };
   if (env.AI_MODEL.startsWith('@cf/')) {
+    if (!env.AI) throw new Error('Workers AI binding is not configured');
     return env.AI.run(env.AI_MODEL, body, {
       gateway: { id: env.AI_GATEWAY_ID, skipCache: true },
     });
@@ -153,7 +154,7 @@ export async function handleChat(request: Request, env: Env): Promise<Response> 
     reply =
       reply.replace(/\[\[HANDOFF\]\]/g, '').trim().slice(0, 1500) || fallbackReply(lang);
 
-    return Response.json({
+    return jsonResponse({
       reply,
       cars: ctx.foundCars,
       handoff: wantsHandoff && site.handoff_to_whatsapp,

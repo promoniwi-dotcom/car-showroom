@@ -416,6 +416,20 @@ export const paymentService = {
     }
   },
 
+  async submitTransaction(bookingRef: string, phone: string, transactionId: string): Promise<void> {
+    const supabase = getSupabaseClient();
+    if (!isSupabaseConfigured || !supabase) {
+      throw new Error('Wallet transaction submission requires the configured database.');
+    }
+    const { data, error } = await supabase.rpc('submit_token_transaction', {
+      p_booking_ref: bookingRef,
+      p_phone: phone,
+      p_transaction_id: transactionId,
+    });
+    if (error) throw new Error(error.message);
+    if (data !== true) throw new Error('Could not submit the transaction reference.');
+  },
+
   async getStatus(
     bookingRef: string,
     phone: string
@@ -429,6 +443,7 @@ export const paymentService = {
     car_slug?: string;
     created_at: string;
     failure_reason: string | null;
+    transaction_id: string | null;
   }> {
     const supabase = getSupabaseClient();
     if (isSupabaseConfigured && supabase) {

@@ -153,7 +153,7 @@ export default function AdminLogin() {
         {forgotSent ? (
           <div className="p-4 rounded-xl bg-[#3DBE7A]/15 border border-[#3DBE7A]/40 text-xs text-[#3DBE7A] space-y-3">
             <p>
-              If this showroom uses Supabase Auth, a password reset email has been dispatched to {email}. Otherwise update <code className="text-[#F5F2EA]">ADMIN_PASSCODE</code> in Settings &gt; Secrets.
+              A password reset email has been requested for {email}. Check your inbox and spam folder for the secure reset link.
             </p>
             <button
               type="button"
@@ -179,7 +179,7 @@ export default function AdminLogin() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="owner@elitemotors.pk"
+                  placeholder="owner@example.com"
                   className="w-full h-11 px-3 rounded-xl bg-[#0B0B0C] border border-[#2A2A2E] text-sm text-[#F5F2EA]"
                 />
               </div>

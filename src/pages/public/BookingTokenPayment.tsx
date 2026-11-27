@@ -22,7 +22,6 @@ export default function BookingTokenPayment() {
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('+92');
-  const [cnic, setCnic] = useState('');
   const [email, setEmail] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
 
@@ -31,6 +30,7 @@ export default function BookingTokenPayment() {
   const [hp, setHp] = useState('');
   const [processing, setProcessing] = useState(false);
   const [waitingMessage, setWaitingMessage] = useState<string | null>(null);
+  const recipientAccount = method === 'jazzcash' ? siteSettings.jazzcash_account : siteSettings.easypaisa_account;
 
   useEffect(() => {
     document.title = 'Booking Token Payment — Elite Motors';
@@ -74,6 +74,10 @@ export default function BookingTokenPayment() {
   const handlePayToken = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!car) return;
+    if (!recipientAccount?.trim()) {
+      showToast(`The showroom's ${method === 'jazzcash' ? 'JazzCash' : 'Easypaisa'} receiving account is not configured yet. Please contact the showroom.`, 'error');
+      return;
+    }
     const normPhone = normalizePakistaniPhone(phone);
     const normWallet = normalizePakistaniPhone(walletNumber);
     if (!isValidPakistaniPhone(normWallet)) {
@@ -88,7 +92,7 @@ export default function BookingTokenPayment() {
         p_car_id: car.id,
         p_full_name: fullName.trim(),
         p_phone: normPhone,
-        p_cnic: cnic.trim() || null,
+        p_cnic: null,
         p_email: email.trim() || null,
         p_method: method,
         p_wallet_number: normWallet,
@@ -96,8 +100,7 @@ export default function BookingTokenPayment() {
         website_hp: hp,
       });
 
-      const approval = await paymentService.requestWalletApproval(created.booking_ref);
-      setWaitingMessage(approval.message);
+      setWaitingMessage('Booking reference created. Complete the wallet transfer on the confirmation page.');
 
       try {
         sessionStorage.setItem(`elite_booking_phone_${created.booking_ref}`, normPhone);
@@ -187,30 +190,17 @@ export default function BookingTokenPayment() {
                   className="w-full h-11 px-3 rounded-xl bg-[#0B0B0C] border border-[#2A2A2E] text-sm text-[#F5F2EA]"
                 />
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="tp-phone" className="block text-xs text-[#9A978F] mb-1">Mobile (+92) *</label>
-                  <input
-                    id="tp-phone"
-                    type="tel"
-                    required
-                    dir="ltr"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="w-full h-11 px-3 rounded-xl bg-[#0B0B0C] border border-[#2A2A2E] text-sm text-[#F5F2EA]"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="tp-cnic" className="block text-xs text-[#9A978F] mb-1">CNIC (Optional)</label>
-                  <input
-                    id="tp-cnic"
-                    type="text"
-                    value={cnic}
-                    onChange={(e) => setCnic(e.target.value)}
-                    placeholder="35202-XXXXXXX-X"
-                    className="w-full h-11 px-3 rounded-xl bg-[#0B0B0C] border border-[#2A2A2E] text-sm text-[#F5F2EA]"
-                  />
-                </div>
+              <div>
+                <label htmlFor="tp-phone" className="block text-xs text-[#9A978F] mb-1">Mobile (+92) *</label>
+                <input
+                  id="tp-phone"
+                  type="tel"
+                  required
+                  dir="ltr"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="w-full h-11 px-3 rounded-xl bg-[#0B0B0C] border border-[#2A2A2E] text-sm text-[#F5F2EA]"
+                />
               </div>
               <div>
                 <label htmlFor="tp-email" className="block text-xs text-[#9A978F] mb-1">Email (Optional)</label>
@@ -296,7 +286,7 @@ export default function BookingTokenPayment() {
 
               <div>
                 <label htmlFor="tp-wallet" className="block text-xs text-[#9A978F] mb-1">
-                  {method === 'jazzcash' ? 'JazzCash' : 'Easypaisa'} Wallet Number *
+                  Your {method === 'jazzcash' ? 'JazzCash' : 'Easypaisa'} Wallet Number *
                 </label>
                 <input
                   id="tp-wallet"
@@ -307,6 +297,15 @@ export default function BookingTokenPayment() {
                   onChange={(e) => setWalletNumber(e.target.value)}
                   className="w-full h-11 px-3 rounded-xl bg-[#0B0B0C] border border-[#2A2A2E] text-sm text-[#F5F2EA]"
                 />
+              </div>
+
+              <div className="p-4 rounded-xl bg-[#1A1A1D] border border-[#C9A24B]/40 space-y-2 text-sm">
+                <p className="font-semibold text-[#E6C77A]">Showroom receiving account</p>
+                <p className="text-xs text-[#9A978F]">After your booking reference is created, transfer the exact token amount to this account. You will enter the transaction reference on the next screen.</p>
+                <p className="text-lg font-bold text-[#F5F2EA]" dir="ltr">{recipientAccount || 'Not configured'}</p>
+                {!recipientAccount?.trim() && (
+                  <p className="text-xs text-[#E5534B]">The showroom has not configured this receiving account yet. Booking is disabled until it is added in Admin Settings.</p>
+                )}
               </div>
 
               {waitingMessage && (
@@ -320,7 +319,7 @@ export default function BookingTokenPayment() {
 
               <button
                 type="submit"
-                disabled={processing}
+                disabled={processing || !recipientAccount?.trim()}
                 className="w-full h-12 rounded-xl bg-[#C9A24B] text-[#0B0B0C] text-sm font-semibold hover:bg-[#E6C77A] disabled:opacity-50"
               >
                 {processing
