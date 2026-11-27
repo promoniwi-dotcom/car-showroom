@@ -2,7 +2,7 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "car-showroom",
   "pages_build_output_dir": "./dist",
-  "compatibility_date": "2026-11-28",
+  "compatibility_date": "2026-11-27",
   "compatibility_flags": ["nodejs_compat"],
   "upload_source_maps": true,
   "ai": { "binding": "AI" },
