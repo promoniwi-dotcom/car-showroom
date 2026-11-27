@@ -14,16 +14,16 @@ export default function SellYourCar() {
   const { showToast } = useToast();
   const submissionUuid = useMemo(() => crypto.randomUUID(), []);
 
-  const [brand, setBrand] = useState('Toyota');
+  const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
   const [variant, setVariant] = useState('');
-  const [year, setYear] = useState('2021');
+  const [year, setYear] = useState('');
   const [mileageKm, setMileageKm] = useState('');
   const [fuelType, setFuelType] = useState<'petrol' | 'hybrid' | 'diesel' | 'electric'>('petrol');
   const [transmission, setTransmission] = useState<'automatic' | 'manual'>('automatic');
   const [color, setColor] = useState('');
-  const [city, setCity] = useState('Lahore');
-  const [registrationCity, setRegistrationCity] = useState('Lahore');
+  const [city, setCity] = useState('');
+  const [registrationCity, setRegistrationCity] = useState('');
   const [expectedPrice, setExpectedPrice] = useState('');
 
   const [condition, setCondition] = useState<'excellent' | 'good' | 'fair'>('excellent');
@@ -41,7 +41,7 @@ export default function SellYourCar() {
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    document.title = 'Sell or Trade In Your Car — Elite Motors';
+    document.title = 'Sell or Trade In Your Car';
   }, []);
 
   const handlePhotoFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -75,7 +75,7 @@ export default function SellYourCar() {
       return;
     }
     const normPhone = normalizePakistaniPhone(phone);
-    if (!fullName.trim() || !isValidPakistaniPhone(normPhone) || !model.trim()) {
+    if (!brand || !year || !fullName.trim() || !isValidPakistaniPhone(normPhone) || !model.trim()) {
       showToast('Please enter vehicle model, your name, and a valid +92 mobile number.', 'error');
       return;
     }
@@ -120,7 +120,7 @@ export default function SellYourCar() {
           </div>
           <h1 className="font-serif text-3xl font-bold text-[#F5F2EA]">Valuation Request Received</h1>
           <p className="text-sm text-[#9A978F]">
-            Our trade-in &amp; valuation specialist will review your vehicle details and contact you within 24 hours.
+            The showroom team has received your vehicle details and will review your request.
           </p>
           <div className="pt-4 flex flex-wrap justify-center gap-3">
             <Link to="/" className="px-5 py-2.5 rounded-xl bg-[#C9A24B] text-[#0B0B0C] text-sm font-semibold">
@@ -139,7 +139,7 @@ export default function SellYourCar() {
     <div className="max-w-4xl mx-auto px-4 md:px-6 py-10 md:py-14">
       <h1 className="font-serif text-3xl md:text-4xl font-bold text-[#F5F2EA] mb-2">Sell or Trade In Your Car</h1>
       <p className="text-sm text-[#9A978F] mb-8">
-        Share your vehicle specs and photos for a transparent PKR offer within 24 hours.
+        Share your vehicle details and photos so the showroom can review your request.
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-6">
