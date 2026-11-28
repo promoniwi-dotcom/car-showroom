@@ -6,6 +6,7 @@ import { useWishlist } from '../../hooks/useWishlist';
 import { useCompare } from '../../hooks/useCompare';
 import { applyDocumentLanguage, setAppLanguage } from '../../i18n';
 import { whatsappUrl } from '../../lib/format';
+import { useTheme } from '../../hooks/useTheme';
 import { Drawer } from '../ui/Drawer';
 import { FloatingWidgets } from '../chat/ChatWidget';
 
@@ -13,6 +14,7 @@ import { getSupabaseClient, isSupabaseConfigured } from '../../lib/supabase';
 
 export function PublicLayout() {
   const { t, i18n } = useTranslation();
+  const { theme, toggleTheme } = useTheme();
   const { siteSettings, error: bootstrapError, refreshBootstrap } = useSiteSettings();
   const { count: wishlistCount } = useWishlist();
   const { count: compareCount } = useCompare();
@@ -86,6 +88,16 @@ export function PublicLayout() {
 
           {/* Zone 3: Actions */}
           <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+              className="w-10 h-10 rounded-xl border border-[#2A2A2E] bg-[#1A1A1D] text-[#F5F2EA] hover:border-[#287BFF] flex items-center justify-center transition-colors shrink-0"
+            >
+              <span className="material-symbols-outlined text-xl" aria-hidden="true">{theme === 'dark' ? 'light_mode' : 'dark_mode'}</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setAppLanguage(lang === 'en' ? 'ur' : 'en')}
